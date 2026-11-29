@@ -11,6 +11,7 @@ import part1
 import part2
 import recite_data
 import handbook_data as HB
+import techq_data as TQ
 
 RECITE = recite_data.RECITE
 
@@ -22,7 +23,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "index.html")
 
 TITLE = "场景题与项目表达 · 速查"
-SUBTITLE = "两个模块：速查 40 卡 · 手册 79 题"
+SUBTITLE = "三个模块：速查 · 手册 · 技术点九问"
 
 CSS = r"""
 :root{
@@ -202,6 +203,35 @@ body.recite-mode .rbar{display:flex!important}
 .note b{color:var(--orange)}
 .lead{color:var(--dim);font-size:.9em;margin:0 0 14px}
 
+
+/* ---------- 技术点九问 ---------- */
+.pj{font-size:.66em;padding:1px 7px;border-radius:4px;flex:none;letter-spacing:.04em;border:1px solid transparent;white-space:nowrap}
+.pj.tou{color:var(--blue);background:rgba(88,166,255,.12);border-color:rgba(88,166,255,.3)}
+.pj.kua{color:var(--purple);background:rgba(188,140,255,.12);border-color:rgba(188,140,255,.3)}
+.pj.main{color:var(--orange);background:rgba(210,153,34,.12);border-color:rgba(210,153,34,.3)}
+.pj.both{color:var(--green);background:rgba(63,185,80,.12);border-color:rgba(63,185,80,.3)}
+.pj.gen{color:var(--dim);background:var(--bg3);border-color:var(--line)}
+
+.tqnote{margin:13px 0 0;padding:11px 14px;border-radius:8px;background:var(--hover2);border-left:2px solid var(--line);color:var(--dim);font-size:.86em;line-height:1.75}
+.tqbar{display:flex;justify-content:flex-end;margin:12px 0 8px}
+.blind-btn{background:var(--bg3);border:1px solid var(--line);color:var(--dim);border-radius:7px;padding:5px 13px;font-size:.78em;font-family:inherit;cursor:pointer;transition:.12s}
+.blind-btn:hover{color:var(--fg);border-color:var(--dim2)}
+.tqcard.blind .blind-btn{background:rgba(88,166,255,.14);border-color:var(--blue);color:var(--blue)}
+.tqcard table.tq{width:100%;border-collapse:collapse;margin:0;font-size:.88em;table-layout:fixed}
+.tqcard table.tq th,.tqcard table.tq td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top;word-break:break-word}
+.tqcard table.tq th{background:var(--bg3);color:var(--dim);font-weight:600;font-size:.92em}
+.tqcard table.tq td.q{color:var(--fg);font-weight:600}
+
+.tqcard table.tq td.ans{color:var(--fg2)}
+.tqcard table.tq td.add{color:var(--dim);font-size:.95em}
+.tqcard.blind td.ans,.tqcard.blind td.add{cursor:pointer}
+.tqcard.blind td.ans .ansx,.tqcard.blind td.add .ansx{filter:blur(5px);opacity:.45;user-select:none;transition:filter .12s,opacity .12s}
+.tqcard.blind tr.open .ansx{filter:none;opacity:1}
+.tqcard.blind tr:hover .ansx{opacity:.7}
+.tqcard .tqhide{display:none}
+.tqcard .seg.det p{margin:0 0 8px}
+.tqcard .seg.det p:last-child{margin-bottom:0}
+
 /* 九问：嵌套折叠 */
 details.sub{background:var(--bg3);border:1px solid var(--line);border-radius:9px;margin-bottom:8px}
 details.sub summary{padding:11px 14px;font-size:.9em;gap:8px}
@@ -269,6 +299,7 @@ JS = r"""
   var q = document.getElementById('q');
   var empty = document.getElementById('empty');
   var emptyTxt = document.getElementById('empty-txt');
+  var MODES = ['quick', 'handbook', 'techq'];
   var cur = 'quick';
   var reciteMode = false, rIdx = 0, rUnits = [];
 
@@ -335,7 +366,8 @@ JS = r"""
 
   function doSearch(){
     var kw = q.value.trim().toLowerCase();
-    var shown = 0, other = 0, otherMode = cur === 'quick' ? 'handbook' : 'quick';
+    var shown = 0, other = 0, otherMode = '';
+    var others = MODES.filter(function(x){ return x !== cur; });
     cardsOf(cur).forEach(function(c){
       var hit = !kw || (c.dataset.search || '').indexOf(kw) > -1;
       c.classList.toggle('hide', !hit);
@@ -343,8 +375,10 @@ JS = r"""
       if (kw && hit && !reciteMode) c.open = false;
     });
     if (kw) {
-      cardsOf(otherMode).forEach(function(c){
-        if ((c.dataset.search || '').indexOf(kw) > -1) other++;
+      others.forEach(function(m){
+        cardsOf(m).forEach(function(c){
+          if ((c.dataset.search || '').indexOf(kw) > -1) { other++; otherMode = m; }
+        });
       });
     }
     document.querySelectorAll('#mode-' + cur + ' section.blk').forEach(function(s){
@@ -354,8 +388,8 @@ JS = r"""
     if (!shown) {
       empty.style.display = 'block';
       emptyTxt.innerHTML = other
-        ? '这一段没有，但另一个模块有 <b>' + other + '</b> 条 —— <a data-jump="' + otherMode + '">切过去看</a>'
-        : '没找到。换个词试试，比如「评测」「追问」「数据」。';
+        ? '这个模块没有，但别的模块有 <b>' + other + '</b> 条 —— <a data-jump="' + otherMode + '">切过去看</a>'
+        : '没找到。换个词试试，比如「评测」「幂等」「Redis」。';
     } else {
       empty.style.display = 'none';
     }
@@ -368,7 +402,7 @@ JS = r"""
     document.querySelectorAll('.mode-btn').forEach(function(b){
       b.classList.toggle('on', b.dataset.mode === m);
     });
-    ['quick','handbook'].forEach(function(x){
+    MODES.forEach(function(x){
       document.getElementById('mode-' + x).style.display = (x === m) ? 'block' : 'none';
       var nav = document.getElementById('nav-' + x);
       if (nav) nav.style.display = (x === m) ? 'flex' : 'none';
@@ -423,6 +457,22 @@ JS = r"""
   document.addEventListener('click', function(e){
     var j = (e.target.closest ? e.target.closest('[data-jump]') : null);
     if (j) { e.preventDefault(); setMode(j.dataset.jump); }
+  });
+
+  /* 技术点卡：挡答案自测（点按钮糊住答案，点某行只看那行） */
+  document.addEventListener('click', function(e){
+    if (!e.target.closest) return;
+    var b = e.target.closest('[data-blind]');
+    if (b) {
+      var card = b.closest('.tqcard');
+      if (!card) return;
+      var on = card.classList.toggle('blind');
+      b.textContent = on ? '显示全部' : '挡答案';
+      [].slice.call(card.querySelectorAll('tr.open')).forEach(function(tr){ tr.classList.remove('open'); });
+      return;
+    }
+    var tr = e.target.closest('.tqcard.blind tbody tr');
+    if (tr) tr.classList.toggle('open');
   });
 
   /* 打分器 */
@@ -602,7 +652,8 @@ JS = r"""
     });
   }, {passive: true});
 
-  setMode((location.hash.replace('#','') === 'handbook') ? 'handbook' : 'quick', true);
+  var h0 = location.hash.replace('#', '');
+  setMode(MODES.indexOf(h0) > -1 ? h0 : 'quick', true);
 })();
 """
 
@@ -778,11 +829,97 @@ def render_hb_card(c, idx, key=""):
             % (H.escape(search.lower()), anchor, head, body))
 
 
+
+# ---------- 技术点九问模块的卡 ----------
+PROJ_CLS = {"仅投研": "tou", "仅跨境": "kua", "跨境为主": "main", "两边都有": "both"}
+TQ_TAB = {"0": "先看这几页", "1": "核心 12", "2": "次要 6", "3": "工程栈"}
+
+
+# 列宽：table-layout:fixed 下 td 的 width 会被 thead 的 th 覆盖，
+# 所以必须用 colgroup 定宽度，不能靠在 td 上写 width。
+TQ_COLW = {
+    2: [30, 70],
+    3: [16, 42, 42],
+    4: [18, 22, 38, 22],
+    5: [22, 10, 12, 18, 38],
+}
+
+
+def tq_table(cols, rows, blind):
+    head = "".join("<th>%s</th>" % md(c) for c in cols)
+    ws = TQ_COLW.get(len(cols))
+    colg = ""
+    if ws:
+        colg = "<colgroup>%s</colgroup>" % "".join(
+            '<col style="width:%d%%">' % w for w in ws)
+    trs = []
+    for r in rows:
+        tds = []
+        for i, cell in enumerate(r):
+            cls = "q" if i == 0 else ("ans" if i == 1 else "add")
+            lab = cols[i] if i < len(cols) else ""
+            inner = ('<span class="ansx">%s</span>' % md(cell)) if i > 0 else md(cell)
+            tds.append('<td class="%s" data-l="%s">%s</td>'
+                       % (cls, H.escape(lab), inner))
+        trs.append("<tr>%s</tr>" % "".join(tds))
+    bar = ""
+    if blind:
+        bar = ('<div class="tqbar"><button class="blind-btn" type="button" data-blind>挡答案</button></div>')
+    return (bar + '<div class="tw"><table class="tq c%d">%s<thead><tr>%s</tr></thead>'
+                  '<tbody>%s</tbody></table></div>'
+            % (len(cols), colg, head, "".join(trs)))
+
+
+def render_tq_card(c):
+    proj = c.get("proj") or ""
+    kids = ""
+    if proj:
+        kids = '<span class="pj %s">%s</span>' % (PROJ_CLS.get(proj, "gen"), H.escape(proj))
+
+    search = " ".join([c.get("name", ""), proj, strip(c.get("note") or "")])
+    for r in c.get("rows", []):
+        search += " " + " ".join(strip(x) for x in r)
+    for p in c.get("paras", []):
+        search += " " + strip(p)
+    search = re.sub(r"\s+", " ", search)
+
+    head = ('<summary><span class="qid">%s</span><span class="qt">%s</span>%s'
+            '<span class="chev">›</span></summary>') % (
+        H.escape(c["id"]), H.escape(c["name"]), kids)
+
+    body = '<div class="cbody">'
+    if c.get("note"):
+        body += '<div class="tqnote">%s</div>' % md(c["note"])
+    if c.get("rows") and c.get("cols"):
+        body += tq_table(c["cols"], c["rows"], c.get("blind"))
+    if c.get("paras"):
+        body += '<div class="seg det">%s</div>' % "".join(
+            "<p>%s</p>" % md(p) for p in c["paras"])
+    body += "</div>"
+
+    return ('<details class="card tqcard" data-search="%s" id="%s">%s%s</details>'
+            % (H.escape(search.lower()), H.escape(c["id"].replace(".", "-")), head, body))
+
+
+def render_tq_block(b):
+    cards = "".join(render_tq_card(c) for c in b["cards"])
+    label = TQ_TAB.get(str(b["key"]), b["title"])
+    tab = '<a class="tab" href="#techq-%s">%s</a>' % (b["key"], H.escape(label))
+    sec = ('<section class="blk" id="techq-%s">'
+           '<div class="blkhead"><h2>%s</h2></div>'
+           '<p class="blksub">%s <span style="color:var(--dim2)">· %d 张</span></p>'
+           '%s</section>') % (b["key"], H.escape(b["title"]), b["sub"],
+                              len(b["cards"]), cards)
+    return tab, sec
+
+
 # 速查三个板块的导航短名（板块标题太长，tab 上放不下）
 QUICK_TAB = {"0": "考前速扫", "1": "场景题 12 步", "2": "项目全链路"}
 
 
 def render_block(b, mode):
+    if mode == "techq":
+        return render_tq_block(b)
     if mode == "quick":
         cards = "".join(render_quick_card(c) for c in b["cards"])
     else:
@@ -816,8 +953,16 @@ def main():
         h_tabs.append(t)
         h_secs.append(s)
 
+    tq_blocks = TQ.BLOCKS
+    t_tabs, t_secs = [], []
+    for b in tq_blocks:
+        t, s = render_block(b, "techq")
+        t_tabs.append(t)
+        t_secs.append(s)
+
     n_quick = sum(len(b["cards"]) for b in quick_blocks)
     n_hb = sum(len(b["cards"]) for b in hb_blocks)
+    n_tq = sum(len(b["cards"]) for b in tq_blocks)
 
     doc = """<!DOCTYPE html>
 <html lang="zh-CN">
@@ -846,9 +991,11 @@ def main():
     <div class="modes">
       <button class="mode-btn on" data-mode="quick"><b>速查</b><span>%(nq)d 张 · 现场用</span></button>
       <button class="mode-btn" data-mode="handbook"><b>手册</b><span>%(nt)d 题 · 备查用</span></button>
+      <button class="mode-btn" data-mode="techq"><b>技术点</b><span>%(ntq)d 张 · 被深挖时用</span></button>
     </div>
     <nav class="tabs" id="nav-quick">%(qtabs)s<a class="tab" href="#top">回到顶部</a></nav>
     <nav class="tabs" id="nav-handbook" style="display:none">%(htabs)s<a class="tab" href="#top">回到顶部</a></nav>
+    <nav class="tabs" id="nav-techq" style="display:none">%(ttabs)s<a class="tab" href="#top">回到顶部</a></nav>
   </div>
 </header>
 <main class="wrap" id="top">
@@ -872,9 +1019,18 @@ def main():
     </div>
     %(hsecs)s
   </div>
+  <div id="mode-techq" style="display:none">
+    <div class="hero">
+      <h1>技术点：%(ntq)d 张，被往深里问时用</h1>
+      <p>每个技术点九问，每问一句能背的话；点开卡里按「挡答案」，答案糊掉，点哪行露哪行 —— 自己考自己。</p>
+      <div class="note">四个板块：先看这几页（九问句式 / 技术点地图 / 高危问法 / 一页纸）→ 核心 12（九问全填）→ 次要 6（只背三问）→ 工程栈 12。
+      每张卡挂着项目徽标：<b style="color:var(--blue)">仅投研</b> / <b style="color:var(--purple)">仅跨境</b> / <b style="color:var(--orange)">跨境为主</b> / <b style="color:var(--green)">两边都有</b> —— 十八个技术点里只有五个两边都有，被问「哪个项目做的」，先看徽标再开口。</div>
+    </div>
+    %(tsecs)s
+  </div>
   <div class="empty" id="empty"><span id="empty-txt"></span></div>
 </main>
-<footer>个人技术笔记 · 速查 %(nq)d 张 ＋ 手册 %(nt)d 题（另含前置 %(pre)d 张、附录 %(apx)d 张）</footer>
+<footer>个人技术笔记 · 速查 %(nq)d 张 ＋ 手册 %(nt)d 题 ＋ 技术点九问 %(ntq)d 张（手册另含前置 %(pre)d 张、附录 %(apx)d 张）</footer>
 <div class="rbar" id="rbar"><button class="rbtn" id="rprev">上一段</button><span id="rnum">1 / 1</span><span id="rtag"></span><button class="rbtn" id="rnext">下一段</button><span class="rhint">↑ ↓ 翻段 · Esc 退出</span></div>
 <script>%(js)s</script>
 </body>
@@ -882,6 +1038,7 @@ def main():
                  qtabs="".join(q_tabs), htabs="".join(h_tabs), nt=HB.TOTAL,
                  qsecs="".join(q_secs), hsecs="".join(h_secs),
                  pre=len(hb_blocks[0]["cards"]), apx=len(hb_blocks[-1]["cards"]),
+                 ntq=n_tq, ttabs="".join(t_tabs), tsecs="".join(t_secs),
                  nr=len([k for k in RECITE if k not in REF_ONLY]),
                  nu=sum(len(v) for k, v in RECITE.items() if k not in REF_ONLY),
                  nref=len([k for k in RECITE if k in REF_ONLY]))
