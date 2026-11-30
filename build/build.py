@@ -77,6 +77,12 @@ input#q::placeholder{color:var(--dim2)}
 .mode-btn.on{background:rgba(88,166,255,.13);border-color:var(--blue);color:var(--blue)}
 .mode-btn.on span{color:rgba(88,166,255,.7)}
 
+/* 顶栏收起：只留标题 + 模块按钮，把视野还给内容 */
+.hdrtog{margin-left:auto;flex:none}
+body.hdr-min .tools{display:none}
+body.hdr-min .brand em{display:none}
+body.hdr-min .tabs{display:none!important}
+
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:9px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .tabs::-webkit-scrollbar{height:6px}
 .tabs::-webkit-scrollbar-track{background:transparent}
@@ -268,6 +274,9 @@ footer{border-top:1px solid var(--line2);padding:20px 0 40px;color:var(--dim2);f
   .tools{margin-left:0;width:100%}
   input#q{flex:1 0 100%;order:-1;width:100%;padding:9px 12px;font-size:.92em}
   .btn{padding:7px 9px}
+  /* 手机上把「收起顶栏」提到标题那一行右侧，别自己占一行 */
+  .brand{order:-2}
+  .hdrtog{order:-1;padding:7px 10px;font-size:.8em}
   .mode-btn{padding:7px 12px;font-size:.84em}
   summary{padding:12px 13px;gap:9px}
   .qid{min-width:40px}
@@ -284,6 +293,12 @@ footer{border-top:1px solid var(--line2);padding:20px 0 40px;color:var(--dim2);f
   .cbody td{border:none;padding:4px 0;font-size:.9em}
   .cbody td[data-l]::before{content:attr(data-l);display:block;font-size:.76em;color:var(--dim2);margin-bottom:1px}
   .cbody td:empty{display:none}
+
+  /* 收起后：模块按钮压成一行、去掉「40 张 · 现场用」这层小字，手机上再省 40px */
+  body.hdr-min .htop{padding:8px 0 6px}
+  body.hdr-min .modes{padding-bottom:7px;gap:6px}
+  body.hdr-min .mode-btn{padding:6px 11px;font-size:.8em}
+  body.hdr-min .mode-btn span{display:none}
 
   body.recite-mode input#q,body.recite-mode #expand,body.recite-mode #collapse{display:none}
   body.recite-mode .tools{width:auto;margin-left:auto}
@@ -312,6 +327,27 @@ JS = r"""
   window.addEventListener('resize', syncHH);
   window.addEventListener('load', syncHH);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(syncHH);
+  // 切模块、收起/展开都会改顶栏高度，盯住它，别靠猜时机
+  if (hd && window.ResizeObserver) new ResizeObserver(syncHH).observe(hd);
+
+  /* ---------- 顶栏收起：手机上一屏能多出 180px 左右 ---------- */
+  var hdrTog = document.getElementById('hdrtog');
+  function syncHdrTog(){
+    if (!hdrTog) return;
+    var min = document.body.classList.contains('hdr-min');
+    hdrTog.textContent = min ? '展开顶栏' : '收起顶栏';
+    hdrTog.title = min ? '展开顶栏（搜索 / 板块导航 / 字号 / 背诵模式）' : '收起顶栏，多留内容区';
+    hdrTog.setAttribute('aria-expanded', min ? 'false' : 'true');
+    syncHH();
+    // 收起/展开会改两行的高度，字体与折行要下一帧才稳定，再补一次
+    requestAnimationFrame(syncHH);
+  }
+  if (hdrTog) hdrTog.addEventListener('click', function(){
+    var min = document.body.classList.toggle('hdr-min');
+    try { localStorage.setItem('hdr', min ? '1' : '0'); } catch(e){}
+    syncHdrTog();
+  });
+  syncHdrTog();
 
   function cardsOf(mode){
     return [].slice.call(document.querySelectorAll('#mode-' + mode + ' details.card'));
@@ -974,7 +1010,8 @@ def main():
 <style>%(css)s</style>
 </head>
 <body>
-<script>try{if(localStorage.getItem('theme')==='light'){document.body.className+=' light';document.documentElement.style.colorScheme='light';}}catch(e){}</script>
+<script>try{if(localStorage.getItem('theme')==='light'){document.body.className+=' light';document.documentElement.style.colorScheme='light';}
+var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(max-width:640px)').matches)){document.body.className+=' hdr-min';}}catch(e){}</script>
 <header>
   <div class="wrap">
     <div class="htop">
@@ -987,6 +1024,7 @@ def main():
         <button class="btn" id="theme" title="切到浅色">浅色</button>
         <button class="btn recite-btn" id="recite" title="只显示背诵稿，上下键翻卡">背诵模式</button>
       </div>
+      <button class="btn hdrtog" id="hdrtog" aria-expanded="true" title="收起顶栏，多留内容区">收起顶栏</button>
     </div>
     <div class="modes">
       <button class="mode-btn on" data-mode="quick"><b>速查</b><span>%(nq)d 张 · 现场用</span></button>
