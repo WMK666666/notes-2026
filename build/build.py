@@ -24,7 +24,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "index.html")
 
 TITLE = "场景题与项目表达 · 速查"
-SUBTITLE = "三个模块：速查 · 手册 · 技术点九问"
+SUBTITLE = "四个模块：速查 · 一面 · 手册 · 技术点九问"
 
 CSS = r"""
 :root{
@@ -316,7 +316,7 @@ JS = r"""
   var q = document.getElementById('q');
   var empty = document.getElementById('empty');
   var emptyTxt = document.getElementById('empty-txt');
-  var MODES = ['quick', 'handbook', 'techq'];
+  var MODES = ['quick', 'interview', 'handbook', 'techq'];
   var cur = 'quick';
   var reciteMode = false, rIdx = 0, rUnits = [];
 
@@ -954,18 +954,20 @@ def render_tq_block(b):
 
 
 # 速查三个板块的导航短名（板块标题太长，tab 上放不下）
-QUICK_TAB = {"0": "考前速扫", "1": "场景题 12 步", "2": "项目全链路", "3": "一面 31 题"}
+QUICK_TAB = {"0": "考前速扫", "1": "场景题 12 步", "2": "项目全链路"}
 
 
 def render_block(b, mode):
     if mode == "techq":
         return render_tq_block(b)
-    if mode == "quick":
+    if mode in ("quick", "interview"):
         cards = "".join(render_quick_card(c) for c in b["cards"])
     else:
         cards = "".join(render_hb_card(c, i + 1, b["key"]) for i, c in enumerate(b["cards"]))
     if mode == "handbook":
         label = b["title"].split("：")[0]
+    elif mode == "interview":
+        label = b.get("tab") or b["title"]
     else:
         label = QUICK_TAB.get(str(b["key"]), b["title"])
     tab = '<a class="tab" href="#%s-%s">%s</a>' % (mode, b["key"], H.escape(label))
@@ -978,7 +980,7 @@ def render_block(b, mode):
 
 
 def main():
-    quick_blocks = [part0.BLOCK, part1.BLOCK, part2.BLOCK, part3.BLOCK]
+    quick_blocks = [part0.BLOCK, part1.BLOCK, part2.BLOCK]
     hb_blocks = HB.BLOCKS
 
     q_tabs, q_secs = [], []
@@ -986,6 +988,14 @@ def main():
         t, s = render_block(b, "quick")
         q_tabs.append(t)
         q_secs.append(s)
+
+    iv_blocks = part3.BLOCKS
+    i_tabs, i_secs = [], []
+    for b in iv_blocks:
+        t, s = render_block(b, "interview")
+        i_tabs.append(t)
+        i_secs.append(s)
+    n_iv = sum(len(b["cards"]) for b in iv_blocks)
 
     h_tabs, h_secs = [], []
     for b in hb_blocks:
@@ -1032,10 +1042,12 @@ var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(
     </div>
     <div class="modes">
       <button class="mode-btn on" data-mode="quick"><b>速查</b><span>%(nq)d 张 · 现场用</span></button>
+      <button class="mode-btn" data-mode="interview"><b>一面</b><span>%(niv)d 题 · 真实问题在前</span></button>
       <button class="mode-btn" data-mode="handbook"><b>手册</b><span>%(nt)d 题 · 备查用</span></button>
       <button class="mode-btn" data-mode="techq"><b>技术点</b><span>%(ntq)d 张 · 被深挖时用</span></button>
     </div>
     <nav class="tabs" id="nav-quick">%(qtabs)s<a class="tab" href="#top">回到顶部</a></nav>
+    <nav class="tabs" id="nav-interview" style="display:none">%(itabs)s<a class="tab" href="#top">回到顶部</a></nav>
     <nav class="tabs" id="nav-handbook" style="display:none">%(htabs)s<a class="tab" href="#top">回到顶部</a></nav>
     <nav class="tabs" id="nav-techq" style="display:none">%(ttabs)s<a class="tab" href="#top">回到顶部</a></nav>
   </div>
@@ -1052,6 +1064,17 @@ var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(
       点右上角「背诵模式」只留稿子、按段翻（备查卡不进）；其余是没有定稿的口播、只给现场思路。</div>
     </div>
     %(qsecs)s
+  </div>
+  <div id="mode-interview" style="display:none">
+    <div class="hero">
+      <h1>一面：%(niv)d 题，真实问题排在最前</h1>
+      <p>前 11 题是真实面试官问过的原话，先背这 11 张；后 20 题是常规题。</p>
+      <div class="note">每张卡两块：<b style="color:var(--blue)">他在测什么</b>（一句，别念出来）＋
+      <b style="color:var(--green)">背诵版 · 照着念</b>（整段可直读，卡底标了字数与秒数）。
+      带 <b style="color:var(--green)">真实问题</b> 标记的就是面试官实际问过的，<b>问法别改</b>。
+      点右上角「背诵模式」按段翻，只留稿子。</div>
+    </div>
+    %(isecs)s
   </div>
   <div id="mode-handbook" style="display:none">
     <div class="hero">
@@ -1072,7 +1095,7 @@ var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(
   </div>
   <div class="empty" id="empty"><span id="empty-txt"></span></div>
 </main>
-<footer>个人技术笔记 · 速查 %(nq)d 张 ＋ 手册 %(nt)d 题 ＋ 技术点九问 %(ntq)d 张（手册另含前置 %(pre)d 张、附录 %(apx)d 张）</footer>
+<footer>个人技术笔记 · 速查 %(nq)d 张 ＋ 一面 %(niv)d 题 ＋ 手册 %(nt)d 题 ＋ 技术点九问 %(ntq)d 张（手册另含前置 %(pre)d 张、附录 %(apx)d 张）</footer>
 <div class="rbar" id="rbar"><button class="rbtn" id="rprev">上一段</button><span id="rnum">1 / 1</span><span id="rtag"></span><button class="rbtn" id="rnext">下一段</button><span class="rhint">↑ ↓ 翻段 · Esc 退出</span></div>
 <script>%(js)s</script>
 </body>
@@ -1081,6 +1104,7 @@ var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(
                  qsecs="".join(q_secs), hsecs="".join(h_secs),
                  pre=len(hb_blocks[0]["cards"]), apx=len(hb_blocks[-1]["cards"]),
                  ntq=n_tq, ttabs="".join(t_tabs), tsecs="".join(t_secs),
+                 niv=n_iv, itabs="".join(i_tabs), isecs="".join(i_secs),
                  nr=len([k for k in RECITE if k not in REF_ONLY]),
                  nu=sum(len(v) for k, v in RECITE.items() if k not in REF_ONLY),
                  nref=len([k for k in RECITE if k in REF_ONLY]))

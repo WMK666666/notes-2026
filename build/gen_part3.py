@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""把 一面31题-口播稿.md 抽成前端可用的 part3.py（速查模块第 4 个板块）。"""
+"""把 一面31题-口播稿.md 抽成前端可用的 part3.py（独立模块「一面 31 题」）。
+
+分成两块：真实问题 11 张（面试官实际问过的）+ 常规题 20 张。
+"""
 import io, os, re, pprint
 
 SRC = r"D:/下载/飞书/05.3-Folio（金融投研）/output/story-20261202/一面31题-口播稿.md"
@@ -7,18 +10,16 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "part3.py")
 
 t = io.open(SRC, encoding="utf-8").read()
 
-# 只取两个部分里的题目块
 pat = re.compile(r"\n### (Q(\d+)[^\n]*)\n")
 ms = list(pat.finditer(t))
-cards = []
+real_cards, common_cards = [], []
 for i, m in enumerate(ms):
     end = ms[i + 1].start() if i + 1 < len(ms) else len(t)
     title = m.group(1).strip()
     body = t[m.end():end].split("\n---\n")[0].strip()
 
-    real = "（真实问题）" in title
+    is_real = "（真实问题）" in title
     title = title.replace("（真实问题）", "").strip()
-    # 去掉标题里的 Q 号
     title = re.sub(r"^Q\d+\s*", "", title)
 
     ask = ""
@@ -26,34 +27,44 @@ for i, m in enumerate(ms):
     if mm:
         ask = mm.group(1).strip()
         body = (body[:mm.start()] + body[mm.end():]).strip()
-    # 口播正文：去掉多余的「他在听」残留与分隔
-    para = [p.strip() for p in body.split("\n") if p.strip() and p.strip() != "---"]
-    recite = "\n\n".join(para)
 
-    cards.append({
+    para = [p.strip() for p in body.split("\n") if p.strip() and p.strip() != "---"]
+    card = {
         "id": "Q%s" % m.group(2),
         "title": title,
-        "real": real,
+        "real": is_real,
         "kind": "custom",
         "ask": ask,
-        "recite": [("照着念", recite)],
-    })
+        "recite": [("照着念", "\n\n".join(para))],
+    }
+    (real_cards if is_real else common_cards).append(card)
 
-BLOCK = {
-    "key": "3",
-    "title": "一面 31 题",
-    "sub": "21—31 是真实面试官问过的原题（带「真实问题」标记），先背这 11 张；1—20 是常规题。每题一段能直接念的稿。",
-    "cards": cards,
-}
+BLOCKS = [
+    {
+        "key": "0",
+        "tab": "真实问题 11",
+        "title": "真实问题 · 面试官实际问过的 11 题",
+        "sub": "这 11 题是真实面试里被问过的原话，问法别改，答案自己先顺一遍。",
+        "cards": real_cards,
+    },
+    {
+        "key": "1",
+        "tab": "常规题 20",
+        "title": "常规题 · 大概率会碰到的 20 题",
+        "sub": "开场、概念、项目、协作、软性五组，按顺序背一遍。",
+        "cards": common_cards,
+    },
+]
 
 out = ["# -*- coding: utf-8 -*-",
-       '"""板块 3：一面 31 题（Q21—Q31 为真实问题，排在最前）"""',
+       '"""独立模块「一面 31 题」：真实问题 11 张在前，常规题 20 张在后。"""',
        "",
-       "BLOCK = " + pprint.pformat(BLOCK, width=110, sort_dicts=False),
+       "BLOCKS = " + pprint.pformat(BLOCKS, width=110, sort_dicts=False),
+       "",
+       "TOTAL = %d" % (len(real_cards) + len(common_cards)),
        ""]
 io.open(OUT, "w", encoding="utf-8").write("\n".join(out))
 
-print("cards:", len(cards), " real:", sum(1 for c in cards if c["real"]))
-for c in cards:
-    n = len(re.sub(r"\s", "", c["recite"][0][1]))
-    print("  %-5s %-3s %-30s %d" % (c["id"], "真" if c["real"] else "  ", c["title"][:28], n))
+print("real:", len(real_cards), " common:", len(common_cards))
+for c in real_cards + common_cards:
+    print("  %-5s %-3s %s" % (c["id"], "真" if c["real"] else "  ", c["title"][:34]))
