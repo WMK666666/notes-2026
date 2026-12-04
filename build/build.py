@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import part0
 import part1
 import part2
+import part3
 import recite_data
 import handbook_data as HB
 import techq_data as TQ
@@ -119,6 +120,7 @@ summary:hover{background:var(--hover)}
 .tag.must{color:var(--red);background:rgba(248,81,73,.12);border:1px solid rgba(248,81,73,.3)}
 .tag.core{color:var(--orange);background:rgba(210,153,34,.12);border:1px solid rgba(210,153,34,.3)}
 .tag.todo{color:var(--purple);background:rgba(188,140,255,.12);border:1px solid rgba(188,140,255,.3)}
+.tag.real{color:var(--green);background:rgba(63,185,80,.12);border:1px solid rgba(63,185,80,.35);font-weight:700}
 .chev{color:var(--dim2);font-size:1.1em;transition:transform .2s;flex:none}
 details[open] .chev{transform:rotate(90deg)}
 .cbody{padding:2px 16px 18px;border-top:1px solid var(--line2)}
@@ -768,6 +770,8 @@ def render_quick_card(c):
     if isinstance(rc, str):
         rc = [("两段一起讲", rc)]
     kids = []
+    if c.get("real"):
+        kids.append('<span class="tag real">真实问题</span>')
     if c.get("todo"):
         kids.append('<span class="tag todo">待你填</span>')
     if c.get("tag"):
@@ -950,7 +954,7 @@ def render_tq_block(b):
 
 
 # 速查三个板块的导航短名（板块标题太长，tab 上放不下）
-QUICK_TAB = {"0": "考前速扫", "1": "场景题 12 步", "2": "项目全链路"}
+QUICK_TAB = {"0": "考前速扫", "1": "场景题 12 步", "2": "项目全链路", "3": "一面 31 题"}
 
 
 def render_block(b, mode):
@@ -974,7 +978,7 @@ def render_block(b, mode):
 
 
 def main():
-    quick_blocks = [part0.BLOCK, part1.BLOCK, part2.BLOCK]
+    quick_blocks = [part0.BLOCK, part1.BLOCK, part2.BLOCK, part3.BLOCK]
     hb_blocks = HB.BLOCKS
 
     q_tabs, q_secs = [], []
