@@ -24,7 +24,7 @@ BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(BASE, "index.html")
 
 TITLE = "场景题与项目表达 · 速查"
-SUBTITLE = "四个模块：速查 · 一面 · 手册 · 技术点九问"
+SUBTITLE = "四个模块：速查 · 面试题 · 手册 · 技术点九问"
 
 CSS = r"""
 :root{
@@ -1042,7 +1042,7 @@ var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(
     </div>
     <div class="modes">
       <button class="mode-btn on" data-mode="quick"><b>速查</b><span>%(nq)d 张 · 现场用</span></button>
-      <button class="mode-btn" data-mode="interview"><b>一面</b><span>%(niv)d 题 · 真实问题在前</span></button>
+      <button class="mode-btn" data-mode="interview"><b>面试题</b><span>%(niv)d 题 · 真实问题在前</span></button>
       <button class="mode-btn" data-mode="handbook"><b>手册</b><span>%(nt)d 题 · 备查用</span></button>
       <button class="mode-btn" data-mode="techq"><b>技术点</b><span>%(ntq)d 张 · 被深挖时用</span></button>
     </div>
@@ -1067,7 +1067,7 @@ var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(
   </div>
   <div id="mode-interview" style="display:none">
     <div class="hero">
-      <h1>一面：%(niv)d 题，真实问题排在最前</h1>
+      <h1>面试题：%(niv)d 题，真实问题排在最前</h1>
       <p>前 11 题是真实面试官问过的原话，先背这 11 张；后 20 题是常规题。</p>
       <div class="note">每张卡两块：<b style="color:var(--blue)">他在测什么</b>（一句，别念出来）＋
       <b style="color:var(--green)">背诵版 · 照着念</b>（整段可直读，卡底标了字数与秒数）。
@@ -1095,7 +1095,7 @@ var _h=localStorage.getItem('hdr');if(_h==='1'||(_h===null&&window.matchMedia('(
   </div>
   <div class="empty" id="empty"><span id="empty-txt"></span></div>
 </main>
-<footer>个人技术笔记 · 速查 %(nq)d 张 ＋ 一面 %(niv)d 题 ＋ 手册 %(nt)d 题 ＋ 技术点九问 %(ntq)d 张（手册另含前置 %(pre)d 张、附录 %(apx)d 张）</footer>
+<footer>个人技术笔记 · 速查 %(nq)d 张 ＋ 面试题 %(niv)d 题 ＋ 手册 %(nt)d 题 ＋ 技术点九问 %(ntq)d 张（手册另含前置 %(pre)d 张、附录 %(apx)d 张）</footer>
 <div class="rbar" id="rbar"><button class="rbtn" id="rprev">上一段</button><span id="rnum">1 / 1</span><span id="rtag"></span><button class="rbtn" id="rnext">下一段</button><span class="rhint">↑ ↓ 翻段 · Esc 退出</span></div>
 <script>%(js)s</script>
 </body>

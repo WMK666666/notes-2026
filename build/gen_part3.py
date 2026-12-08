@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-"""把 一面31题-口播稿.md 抽成前端可用的 part3.py（独立模块「一面 31 题」）。
+"""把 一面31题-口播稿.md 抽成前端可用的 part3.py（独立模块「面试题」）。
 
-分成两块：真实问题 11 张（面试官实际问过的）+ 常规题 20 张。
+分成两块：真实问题 11 张（面试官实际问过的）+ 常规题若干张（含后续补充题）。
 """
 import io, os, re, pprint
 
@@ -42,22 +42,22 @@ for i, m in enumerate(ms):
 BLOCKS = [
     {
         "key": "0",
-        "tab": "真实问题 11",
-        "title": "真实问题 · 面试官实际问过的 11 题",
-        "sub": "这 11 题是真实面试里被问过的原话，问法别改，答案自己先顺一遍。",
+        "tab": "真实问题 %d" % len(real_cards),
+        "title": "真实问题 · 面试官实际问过的 %d 题" % len(real_cards),
+        "sub": "这 %d 题是真实面试里被问过的原话，问法别改，答案自己先顺一遍。" % len(real_cards),
         "cards": real_cards,
     },
     {
         "key": "1",
-        "tab": "常规题 20",
-        "title": "常规题 · 大概率会碰到的 20 题",
+        "tab": "常规题 %d" % len(common_cards),
+        "title": "常规题 · 大概率会碰到的 %d 题" % len(common_cards),
         "sub": "开场、概念、项目、协作、软性五组，按顺序背一遍。",
         "cards": common_cards,
     },
 ]
 
 out = ["# -*- coding: utf-8 -*-",
-       '"""独立模块「一面 31 题」：真实问题 11 张在前，常规题 20 张在后。"""',
+       '"""独立模块「面试题」：真实问题在前，常规题与补充题在后。"""',
        "",
        "BLOCKS = " + pprint.pformat(BLOCKS, width=110, sort_dicts=False),
        "",
