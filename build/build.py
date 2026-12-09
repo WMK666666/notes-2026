@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""组装单文件 index.html：双模块（速查 40 卡 / 手册 79 题）· 深色 · 原生折叠 · 可搜索"""
+"""组装单文件 index.html：四模块（速查 40 卡 / 面试题 32 题 / 手册 81 题 / 技术点九问 36 卡）· 深色 · 原生折叠 · 可搜索"""
 import html as H
 import os
 import re
